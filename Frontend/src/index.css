@@ -786,3 +786,27 @@ body {
   font-size: 0.85rem;
   color: #64748b;
 }
+.mini-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 1px solid #fecaca;
+  background-color: #fef2f2;
+  color: #dc2626;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mini-delete-btn:hover:not(:disabled) {
+  background-color: #fee2e2;
+  border-color: #f87171;
+}
+
+.mini-delete-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

@@ -1,5 +1,7 @@
 const Subject = require('../models/Subject');
 
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const getSubjects = async (req, res) => {
   try {
     const subjects = await Subject.find({ user: req.user._id }).sort({
@@ -19,9 +21,10 @@ const addSubject = async (req, res) => {
       return res.status(400).json({ message: 'Subject name is required' });
     }
 
+    const cleanName = subjectName.trim();
     const existingSubject = await Subject.findOne({
       user: req.user._id,
-      subjectName: { $regex: new RegExp(`^${subjectName.trim()}$`, 'i') },
+      subjectName: { $regex: new RegExp(`^${escapeRegex(cleanName)}$`, 'i') },
     });
 
     if (existingSubject) {
@@ -30,7 +33,7 @@ const addSubject = async (req, res) => {
 
     const subject = await Subject.create({
       user: req.user._id,
-      subjectName: subjectName.trim(),
+      subjectName: cleanName,
       attendance: [],
     });
 
@@ -82,6 +85,39 @@ const markAttendance = async (req, res) => {
   }
 };
 
+const deleteAttendanceRecord = async (req, res) => {
+  try {
+    const date = req.body.date || req.params.date;
+
+    if (!date) {
+      return res.status(400).json({ message: 'Date is required' });
+    }
+
+    const subject = await Subject.findOne({
+      _id: req.params.id,
+      user: req.user._id,
+    });
+
+    if (!subject) {
+      return res.status(404).json({ message: 'Subject not found' });
+    }
+
+    const initialLength = subject.attendance.length;
+    subject.attendance = subject.attendance.filter(
+      (item) => item.date !== date
+    );
+
+    if (subject.attendance.length === initialLength) {
+      return res.status(404).json({ message: 'Attendance record not found' });
+    }
+
+    await subject.save();
+    res.json(subject);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
 const deleteSubject = async (req, res) => {
   try {
     const subject = await Subject.findOneAndDelete({
@@ -103,5 +139,6 @@ module.exports = {
   getSubjects,
   addSubject,
   markAttendance,
+  deleteAttendanceRecord,
   deleteSubject,
 };

@@ -1,10 +1,21 @@
 import { useState } from 'react';
-import { ArrowLeft, CheckCircle2, XCircle, Calendar } from 'lucide-react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  XCircle,
+  Calendar,
+  Trash2,
+} from 'lucide-react';
 import { calculateSubjectStats } from '../components/SubjectCard';
 
 const getTodayDate = () => new Date().toISOString().split('T')[0];
 
-const SubjectDetails = ({ subject, onBack, onMarkAttendance }) => {
+const SubjectDetails = ({
+  subject,
+  onBack,
+  onMarkAttendance,
+  onDeleteAttendance,
+}) => {
   const [selectedDate, setSelectedDate] = useState(getTodayDate());
   const [submitting, setSubmitting] = useState(false);
 
@@ -20,6 +31,15 @@ const SubjectDetails = ({ subject, onBack, onMarkAttendance }) => {
     setSubmitting(true);
     try {
       await onMarkAttendance(subject._id, dateToMark, status);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDeleteRecord = async (dateToDelete) => {
+    setSubmitting(true);
+    try {
+      await onDeleteAttendance(subject._id, dateToDelete);
     } finally {
       setSubmitting(false);
     }
@@ -128,6 +148,16 @@ const SubjectDetails = ({ subject, onBack, onMarkAttendance }) => {
                     }
                   >
                     Switch to {item.status === 'Present' ? 'Absent' : 'Present'}
+                  </button>
+                  <button
+                    type="button"
+                    className="mini-delete-btn"
+                    disabled={submitting}
+                    onClick={() => handleDeleteRecord(item.date)}
+                    title="Delete attendance record"
+                  >
+                    <Trash2 size={15} />
+                    <span>Delete</span>
                   </button>
                 </div>
               </div>

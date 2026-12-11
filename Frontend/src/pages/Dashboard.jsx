@@ -56,6 +56,16 @@ const Dashboard = () => {
     );
   };
 
+  const handleDeleteAttendance = async (subjectId, date) => {
+    const { data: updatedSubject } = await API.delete(
+      `/subjects/${subjectId}/attendance`,
+      { data: { date } }
+    );
+    setSubjects((prev) =>
+      prev.map((sub) => (sub._id === subjectId ? updatedSubject : sub))
+    );
+  };
+
   const activeSubject = subjects.find((sub) => sub._id === selectedSubjectId);
 
   if (activeSubject) {
@@ -64,6 +74,7 @@ const Dashboard = () => {
         subject={activeSubject}
         onBack={() => setSelectedSubjectId(null)}
         onMarkAttendance={handleMarkAttendance}
+        onDeleteAttendance={handleDeleteAttendance}
       />
     );
   }
